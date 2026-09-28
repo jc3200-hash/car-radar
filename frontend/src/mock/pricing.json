@@ -1,0 +1,268 @@
+{
+  "vehicle": {
+    "make": "Mercedes-Benz",
+    "model": "E350",
+    "year": 2009,
+    "chassis": "W211",
+    "generation": "W211 改款 (2007–2009)"
+  },
+  "stats": {
+    "scope_label": "2009 款",
+    "sample_size": 10,
+    "median": 13450,
+    "p25": 11125,
+    "p75": 14950,
+    "min": 9700,
+    "max": 16700,
+    "median_mileage": 96000,
+    "date_from": "2025-01-04",
+    "date_to": "2026-08-12"
+  },
+  "verdict": {
+    "asking_price": 13500,
+    "delta_pct": 0.4,
+    "percentile": 50,
+    "verdict": "fair"
+  },
+  "by_year": [
+    {
+      "label": "2006",
+      "count": 10,
+      "median": 6150,
+      "min": 4200,
+      "max": 9200,
+      "is_target": false
+    },
+    {
+      "label": "2007",
+      "count": 10,
+      "median": 9350,
+      "min": 7400,
+      "max": 12400,
+      "is_target": false
+    },
+    {
+      "label": "2008",
+      "count": 10,
+      "median": 9450,
+      "min": 6100,
+      "max": 11500,
+      "is_target": false
+    },
+    {
+      "label": "2009",
+      "count": 10,
+      "median": 13450,
+      "min": 9700,
+      "max": 16700,
+      "is_target": true
+    }
+  ],
+  "by_mileage": [
+    {
+      "label": "< 50k mi",
+      "count": 2,
+      "median": 14950,
+      "min": 13400,
+      "max": 16500,
+      "is_target": false
+    },
+    {
+      "label": "50k–80k mi",
+      "count": 2,
+      "median": 14900,
+      "min": 14800,
+      "max": 15000,
+      "is_target": false
+    },
+    {
+      "label": "80k–110k mi",
+      "count": 4,
+      "median": 12300,
+      "min": 9700,
+      "max": 16700,
+      "is_target": true
+    },
+    {
+      "label": "110k–140k mi",
+      "count": 1,
+      "median": 11200,
+      "min": 11200,
+      "max": 11200,
+      "is_target": false
+    },
+    {
+      "label": "140k+ mi",
+      "count": 1,
+      "median": 10000,
+      "min": 10000,
+      "max": 10000,
+      "is_target": false
+    }
+  ],
+  "highlights": [
+    {
+      "reason": "closest",
+      "label": "里程最接近你的目标",
+      "record": {
+        "id": "bring_a_trailer:2009 Mercedes-Benz E350 Sedan:2026-07-29:96000",
+        "title": "2009 Mercedes-Benz E350 Sedan",
+        "year": 2009,
+        "mileage": 96000,
+        "sold_price": 11100,
+        "sold_date": "2026-07-29",
+        "source": "bring_a_trailer",
+        "url": null
+      }
+    },
+    {
+      "reason": "recent",
+      "label": "最近一笔成交",
+      "record": {
+        "id": "bring_a_trailer:2009 Mercedes-Benz E350 Sedan:2026-08-12:100000",
+        "title": "2009 Mercedes-Benz E350 Sedan",
+        "year": 2009,
+        "mileage": 100000,
+        "sold_price": 9700,
+        "sold_date": "2026-08-12",
+        "source": "bring_a_trailer",
+        "url": null
+      }
+    },
+    {
+      "reason": "highest",
+      "label": "最高成交价，值得看贵在哪里",
+      "record": {
+        "id": "cars_and_bids:2009 Mercedes-Benz E350 4MATIC Wagon:2025-01-17:96000",
+        "title": "2009 Mercedes-Benz E350 4MATIC Wagon",
+        "year": 2009,
+        "mileage": 96000,
+        "sold_price": 16700,
+        "sold_date": "2025-01-17",
+        "source": "cars_and_bids",
+        "url": null
+      }
+    },
+    {
+      "reason": "low_mileage",
+      "label": "里程最低",
+      "record": {
+        "id": "bring_a_trailer:2009 Mercedes-Benz E350 Sedan:2025-04-16:28000",
+        "title": "2009 Mercedes-Benz E350 Sedan",
+        "year": 2009,
+        "mileage": 28000,
+        "sold_price": 13400,
+        "sold_date": "2025-04-16",
+        "source": "bring_a_trailer",
+        "url": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "bring_a_trailer:2009 Mercedes-Benz E350 Sedan:2026-08-12:100000",
+      "title": "2009 Mercedes-Benz E350 Sedan",
+      "year": 2009,
+      "mileage": 100000,
+      "sold_price": 9700,
+      "sold_date": "2026-08-12",
+      "source": "bring_a_trailer",
+      "url": null
+    },
+    {
+      "id": "bring_a_trailer:2009 Mercedes-Benz E350 Sedan:2026-07-29:96000",
+      "title": "2009 Mercedes-Benz E350 Sedan",
+      "year": 2009,
+      "mileage": 96000,
+      "sold_price": 11100,
+      "sold_date": "2026-07-29",
+      "source": "bring_a_trailer",
+      "url": null
+    },
+    {
+      "id": "cars_and_bids:2009 Mercedes-Benz E350 Sedan:2026-07-18:152000",
+      "title": "2009 Mercedes-Benz E350 Sedan",
+      "year": 2009,
+      "mileage": 152000,
+      "sold_price": 10000,
+      "sold_date": "2026-07-18",
+      "source": "cars_and_bids",
+      "url": null
+    },
+    {
+      "id": "bring_a_trailer:2009 Mercedes-Benz E350 Sedan:2025-08-12:71000",
+      "title": "2009 Mercedes-Benz E350 Sedan",
+      "year": 2009,
+      "mileage": 71000,
+      "sold_price": 15000,
+      "sold_date": "2025-08-12",
+      "source": "bring_a_trailer",
+      "url": null
+    },
+    {
+      "id": "bring_a_trailer:2009 Mercedes-Benz E350 4MATIC Sedan:2025-08-02:103000",
+      "title": "2009 Mercedes-Benz E350 4MATIC Sedan",
+      "year": 2009,
+      "mileage": 103000,
+      "sold_price": 13500,
+      "sold_date": "2025-08-02",
+      "source": "bring_a_trailer",
+      "url": null
+    },
+    {
+      "id": "cars_and_bids:2009 Mercedes-Benz E350 Sedan:2025-07-21:130000",
+      "title": "2009 Mercedes-Benz E350 Sedan",
+      "year": 2009,
+      "mileage": 130000,
+      "sold_price": 11200,
+      "sold_date": "2025-07-21",
+      "source": "cars_and_bids",
+      "url": null
+    },
+    {
+      "id": "bring_a_trailer:2009 Mercedes-Benz E350 Sedan:2025-04-16:28000",
+      "title": "2009 Mercedes-Benz E350 Sedan",
+      "year": 2009,
+      "mileage": 28000,
+      "sold_price": 13400,
+      "sold_date": "2025-04-16",
+      "source": "bring_a_trailer",
+      "url": null
+    },
+    {
+      "id": "cars_and_bids:2009 Mercedes-Benz E350 Sedan:2025-03-22:73000",
+      "title": "2009 Mercedes-Benz E350 Sedan",
+      "year": 2009,
+      "mileage": 73000,
+      "sold_price": 14800,
+      "sold_date": "2025-03-22",
+      "source": "cars_and_bids",
+      "url": null
+    },
+    {
+      "id": "cars_and_bids:2009 Mercedes-Benz E350 4MATIC Wagon:2025-01-17:96000",
+      "title": "2009 Mercedes-Benz E350 4MATIC Wagon",
+      "year": 2009,
+      "mileage": 96000,
+      "sold_price": 16700,
+      "sold_date": "2025-01-17",
+      "source": "cars_and_bids",
+      "url": null
+    },
+    {
+      "id": "bring_a_trailer:2009 Mercedes-Benz E350 4MATIC Wagon:2025-01-04:35000",
+      "title": "2009 Mercedes-Benz E350 4MATIC Wagon",
+      "year": 2009,
+      "mileage": 35000,
+      "sold_price": 16500,
+      "sold_date": "2025-01-04",
+      "source": "bring_a_trailer",
+      "url": null
+    }
+  ],
+  "sources": [
+    "bring_a_trailer",
+    "cars_and_bids"
+  ],
+  "is_mock": true
+}

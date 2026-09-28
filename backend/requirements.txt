@@ -1,0 +1,10 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+# knowledge: local vector DB (default embedding model all-MiniLM-L6-v2, ~80MB, downloaded on first run)
+chromadb>=1.0
+# condition / knowledge: Claude API (optional at runtime; falls back to local rules without ANTHROPIC_API_KEY)
+anthropic>=1.8
+
+# NOTE: keep this file ASCII-only (pip decodes it with the system codepage, e.g. GBK on zh-CN Windows)
+# TODO(scraper):   httpx / playwright / beautifulsoup4

@@ -1,0 +1,56 @@
+{
+  "summary": "识别到 6 个风险点（高 1 / 中 4），2 个加分项。最需要关注：有故障灯 / 故障码。",
+  "risk_points": [
+    {
+      "category": "other",
+      "severity": "high",
+      "finding": "有故障灯 / 故障码",
+      "evidence": "the check engine light is currently illuminated for code P2004"
+    },
+    {
+      "category": "rust",
+      "severity": "medium",
+      "finding": "可能来自冬季撒盐地区",
+      "evidence": "The car was sold new in Illinois and spent its early life in the Midwest before moving to Arizona in 2015"
+    },
+    {
+      "category": "accident",
+      "severity": "medium",
+      "finding": "有补漆 / 钣金",
+      "evidence": "the front bumper cover was refinished to address rock chips"
+    },
+    {
+      "category": "rust",
+      "severity": "medium",
+      "finding": "有锈蚀迹象",
+      "evidence": "Some surface rust is visible on the rear subframe and exhaust hangers in the underside photos"
+    },
+    {
+      "category": "other",
+      "severity": "medium",
+      "finding": "有漏油 / 漏液",
+      "evidence": "The seller notes a minor oil seep from the cam magnet connectors"
+    },
+    {
+      "category": "modification",
+      "severity": "low",
+      "finding": "有非原厂改装",
+      "evidence": "Aftermarket 18\" wheels were installed by the previous owner"
+    },
+    {
+      "category": "accident",
+      "severity": "good",
+      "finding": "无事故记录 / 产权干净",
+      "evidence": "The seller reports a clean Carfax with no accidents"
+    },
+    {
+      "category": "maintenance",
+      "severity": "good",
+      "finding": "有保养记录",
+      "evidence": "Maintenance records from 2012 onward are included"
+    }
+  ],
+  "questions_to_ask": [],
+  "engine": "rules",
+  "engine_note": "未配置 ANTHROPIC_API_KEY，使用本地关键词规则"
+}

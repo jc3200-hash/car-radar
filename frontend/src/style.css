@@ -1,0 +1,56 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --subtle: #f1f3f6;
+  --text: #1c1f24;
+  --muted: #6b7280;
+  --border: #e3e5e9;
+  --accent: #2f6fde;
+  --accent-soft: #e8f0fd;
+  --good: #1a8a4a;
+  --good-soft: #e3f4ea;
+  --warn: #a66f00;
+  --warn-soft: #fcf1d9;
+  --bad: #c83434;
+  --bad-soft: #fbe6e6;
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.card h2 { margin: 0 0 12px; font-size: 16px; }
+
+.muted { color: var(--muted); font-size: 13px; }
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tag.good   { background: var(--good-soft); color: var(--good); }
+.tag.low    { background: var(--subtle); color: var(--muted); }
+.tag.medium { background: var(--warn-soft); color: var(--warn); }
+.tag.high   { background: var(--bad-soft); color: var(--bad); }
+
+button.primary, button.secondary {
+  font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+}
+button.primary { border: none; background: var(--accent); color: #fff; }
+button.secondary { border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+button.secondary:hover { background: var(--accent-soft); }
+button.primary:disabled, button.secondary:disabled { opacity: 0.6; cursor: default; }
+button.link {
+  font: inherit; font-size: 13px; color: var(--accent); background: none; border: none; padding: 0; cursor: pointer;
+}

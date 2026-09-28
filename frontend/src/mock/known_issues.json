@@ -1,0 +1,169 @@
+{
+  "chassis": "W211",
+  "model": "E350",
+  "year": 2009,
+  "summary": "2009 款 E350 有 8 项已知通病，其中高风险 0 项。卖家称已处理：7G-Tronic 变速箱导电板 / 转速传感器故障、前悬挂推力杆 / 下摆臂衬套老化。描述中出现相关迹象、需重点确认：进气歧管调节翻板（连杆）断裂、凸轮轴调节电磁阀漏油进线束、局部锈蚀（轮拱、千斤顶点、副车架）。",
+  "issues": [
+    {
+      "id": "w211-m272-intake-manifold",
+      "title": "进气歧管调节翻板（连杆）断裂",
+      "component": "M272 进气系统",
+      "severity": "medium",
+      "years_affected": "2006–2009",
+      "description": "M272 进气歧管内的塑料调节翻板和连杆容易老化断裂，碎片有被吸入发动机的风险。通常需要更换歧管总成（后期零件已改进）。",
+      "symptoms": [
+        "故障灯亮，常见故障码 P2004 / P2005 / P2006",
+        "低转速扭矩下降"
+      ],
+      "check_tips": [
+        "询问进气歧管是否已换成改进版",
+        "PPI 时检查歧管调节杆是否松脱、读取 P200x 故障码"
+      ],
+      "typical_repair_cost": "$800–1,500（示意）",
+      "status": "mentioned",
+      "evidence": "The intake manifold has not been replaced"
+    },
+    {
+      "id": "w211-m272-cam-magnet-leak",
+      "title": "凸轮轴调节电磁阀漏油进线束",
+      "component": "M272 发动机电气",
+      "severity": "medium",
+      "years_affected": "2006–2009",
+      "description": "凸轮轴调节电磁阀（cam magnet）密封老化后，机油会沿着线束芯线“虹吸”流向发动机电脑，严重时损坏线束甚至 ECU。电磁阀本身便宜，拖久了才贵。",
+      "symptoms": [
+        "电磁阀插头处有油",
+        "凸轮相位相关故障码",
+        "线束接头内有机油"
+      ],
+      "check_tips": [
+        "拔下电磁阀插头查看是否有机油",
+        "询问电磁阀和线束是否更换过"
+      ],
+      "typical_repair_cost": "$200–600（示意；线束或 ECU 受损另计）",
+      "status": "mentioned",
+      "evidence": "The seller notes a minor oil seep from the cam magnet connectors"
+    },
+    {
+      "id": "w211-rust",
+      "title": "局部锈蚀（轮拱、千斤顶点、副车架）",
+      "component": "车身 / 底盘",
+      "severity": "medium",
+      "years_affected": "2003–2009",
+      "description": "W211 的防锈比上一代 W210 好很多，但在冬季撒盐地区用过的车，后轮拱边缘、千斤顶支撑点、后副车架和排气吊架仍常见锈蚀。南方和西部车一般问题不大。",
+      "symptoms": [
+        "轮拱边缘漆面起泡",
+        "千斤顶支撑点变形或锈蚀",
+        "底盘照片中副车架有明显锈层"
+      ],
+      "check_tips": [
+        "看车辆历史中注册过的州",
+        "要求提供底盘照片，重点看后副车架和门槛",
+        "PPI 时上举升机检查"
+      ],
+      "typical_repair_cost": "差异很大，结构性锈蚀不建议购买",
+      "status": "mentioned",
+      "evidence": "Some surface rust is visible on the rear subframe and exhaust hangers in the underside photos"
+    },
+    {
+      "id": "w211-rear-sam-water",
+      "title": "后备箱进水导致后 SAM 模块损坏",
+      "component": "车身电气",
+      "severity": "medium",
+      "years_affected": "2006–2009",
+      "description": "后 SAM 电控模块位于后备箱内。尾灯、第三刹车灯密封或后风挡排水老化后，水会积在后备箱，腐蚀 SAM 模块，引发各种莫名的电气故障。",
+      "symptoms": [
+        "尾灯、转向灯、后备箱锁等电气功能异常",
+        "后备箱地毯潮湿或有水渍",
+        "多个无关的电气故障码"
+      ],
+      "check_tips": [
+        "掀开后备箱地毯和备胎槽检查是否有积水、锈迹",
+        "检查尾灯密封条"
+      ],
+      "typical_repair_cost": "$500–1,200（示意）",
+      "status": "unknown",
+      "evidence": null
+    },
+    {
+      "id": "w211-wagon-rear-level",
+      "title": "旅行版后桥自调平气囊老化（仅 Wagon）",
+      "component": "悬挂",
+      "severity": "low",
+      "years_affected": "2006–2009",
+      "description": "E350 4MATIC 旅行版后桥带自调平空气悬挂，气囊橡胶老化后会漏气，停放一夜后车尾下沉。轿车版为钢制弹簧，不受影响。",
+      "symptoms": [
+        "停放后车尾下沉",
+        "打气泵频繁工作"
+      ],
+      "check_tips": [
+        "仅旅行版需要检查",
+        "停放一夜后观察车尾高度"
+      ],
+      "typical_repair_cost": "$500–1,000（示意）",
+      "status": "unknown",
+      "evidence": null
+    },
+    {
+      "id": "w211-engine-mounts",
+      "title": "液压发动机脚垫塌陷",
+      "component": "发动机支撑",
+      "severity": "low",
+      "years_affected": "2006–2009",
+      "description": "液压发动机脚垫漏油塌陷后，怠速和挂挡时车内振动明显增大，属于常见老化件。",
+      "symptoms": [
+        "怠速时车内振动大",
+        "D 挡 / R 挡切换时有顿挫"
+      ],
+      "check_tips": [
+        "试驾时感受怠速振动",
+        "询问脚垫是否更换过"
+      ],
+      "typical_repair_cost": "$400–800（示意）",
+      "status": "unknown",
+      "evidence": null
+    },
+    {
+      "id": "w211-7g-conductor-plate",
+      "title": "7G-Tronic 变速箱导电板 / 转速传感器故障",
+      "component": "722.9 变速箱",
+      "severity": "medium",
+      "years_affected": "2006–2009",
+      "description": "7G-Tronic（722.9）阀体上的导电板集成了转速传感器，老化后会让变速箱进入跛行模式（锁在某个挡位）。另外这台变速箱需要定期换油，原厂“终身油”的说法不可靠。",
+      "symptoms": [
+        "跛行模式、只能在 2 挡或 3 挡行驶",
+        "换挡冲击、升挡延迟",
+        "变速箱相关故障码（如 0717 / 0722）"
+      ],
+      "check_tips": [
+        "询问变速箱油上次更换时间",
+        "试驾时注意冷车和热车的换挡质量",
+        "PPI 时读取变速箱故障码"
+      ],
+      "typical_repair_cost": "$600–1,500（示意）",
+      "status": "addressed",
+      "evidence": "Work in 2023 included a transmission fluid service"
+    },
+    {
+      "id": "w211-front-suspension-bushings",
+      "title": "前悬挂推力杆 / 下摆臂衬套老化",
+      "component": "悬挂",
+      "severity": "low",
+      "years_affected": "2003–2009",
+      "description": "前悬挂推力杆（thrust arm）和下摆臂衬套是 W211 的常规损耗件，老化后会出现刹车时方向盘抖动、过坎异响。零件不贵，属于正常保养范畴。",
+      "symptoms": [
+        "刹车时方向盘抖动",
+        "过减速带有“咯噔”声",
+        "轮胎内侧偏磨"
+      ],
+      "check_tips": [
+        "试驾时在 40–60 mph 轻踩刹车观察方向盘",
+        "PPI 时检查衬套是否开裂"
+      ],
+      "typical_repair_cost": "$400–900（示意）",
+      "status": "addressed",
+      "evidence": "replacement of the front thrust arm bushings"
+    }
+  ],
+  "engine": "rules",
+  "engine_note": "未配置 ANTHROPIC_API_KEY，总结使用模板；检索与比对不受影响"
+}
