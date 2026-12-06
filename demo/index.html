@@ -1,12 +1,12 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Car Radar · 车型工作台</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f4f3;color:#1e302e;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #ed9344}header{background:#122c2a;color:white;display:flex;align-items:center;gap:14px;padding:17px 5%;border-bottom:4px solid #bbc98b}header b{font:800 22px monospace;letter-spacing:.03em}header small{margin-left:auto;color:#d6e1ce}.logo{width:29px;height:29px;border:1px solid #a7cbae;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 4px,#a7cbae 5px,transparent 6px),conic-gradient(transparent 75%,#97be8c)}main{display:grid;grid-template-columns:285px minmax(0,1fr);max-width:1600px;margin:auto;min-height:calc(100vh - 72px)}aside{background:#fafbf9;padding:30px 20px;border-right:1px solid #d7ded7}h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.05em}h2{font-size:20px}input{width:100%;padding:10px;border:1px solid #aebdb1;border-radius:6px;margin:16px 0;background:white}.hit{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid #dbe1da;padding:13px 2px;background:none;color:inherit}.hit:hover{background:#ecf1e8}.hit small,.sub{color:#536a61}.hit span{display:block}.plus{font:20px monospace;color:#406749}.board{padding:30px clamp(16px,3vw,50px)}.title{display:flex;align-items:baseline;gap:14px}.count,.tag{font:14px monospace;color:#516348}.cards{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:20px 2px 24px;scroll-snap-type:x proximity}.card{background:white;border:1px solid #cad3c8;border-top:4px solid #59745a;border-radius:8px;flex:0 0 min(380px,96%);padding:20px;scroll-snap-align:start}.top{display:flex;align-items:center;gap:9px}.year{font:600 17px monospace}.tag{background:#edf2e7;padding:3px 7px;border-radius:4px}.remove{margin-left:auto;background:none;border:0;font-size:21px;color:#5c6960}.name{font-size:24px;margin:12px 0 24px;line-height:1.2}.expand{width:100%;padding:10px 0 0;text-align:left;border:0;border-top:1px solid #d9e0d7;background:none;color:#35543e}.expand span{float:right}.listing{padding:14px 0 5px}.line{display:flex;justify-content:space-between;gap:8px}.line small{font:13px monospace;background:#edf2ea;padding:2px 6px;border-radius:3px}.details{font:14px/1.8 system-ui;color:#4d6052}.empty{padding:24px 0;color:#56695a}[v-cloak]{display:none}@media(max-width:700px){main{display:block}aside{border-right:none;border-bottom:1px solid #d7ded7;padding:16px}.hits{max-height:140px;overflow:auto}.board{padding:20px 16px}}
-.listing + .listing{border-top:1px solid #dbe1da;margin-top:10px}.line a{color:#225844;font-weight:650;text-underline-offset:3px}.service{margin-top:14px;border-top:1px solid #dbe1da;padding-top:10px;color:#35543e}.service summary{cursor:pointer}.service p{padding:8px 0;color:#536a61}.refresh{background:#e5eddf;color:#244c32;border:0;border-radius:5px;padding:5px 10px;margin:5px 0}.selector{display:grid;gap:14px;margin-top:20px}.selector label{font-size:14px;font-weight:600}.selector select{display:block;width:100%;font:inherit;font-weight:400;padding:10px;margin-top:5px;border:1px solid #aebdb1;border-radius:6px;background:#fff;color:#1e302e}.selector select:disabled,.join:disabled{opacity:.55}.join{background:#244c40;color:white;padding:10px;border:0;border-radius:6px}@media(max-width:700px){.selector{grid-template-columns:1fr 1fr}.join{grid-column:1/-1}}</style><div id="app" v-cloak><header><i class="logo"></i><b>CAR RADAR</b><small>拍卖车源工作台</small></header><main><aside><h2>找车型</h2>
+.listing + .listing{border-top:1px solid #dbe1da;margin-top:10px}.line a{color:#225844;font-weight:650;text-underline-offset:3px}.service{margin-top:14px;border-top:1px solid #dbe1da;padding-top:10px;color:#35543e}.service summary{cursor:pointer}.service p{padding:8px 0;color:#536a61}.refresh{background:#e5eddf;color:#244c32;border:0;border-radius:5px;padding:5px 10px;margin:5px 0}.selector{display:grid;gap:14px;margin-top:20px}.selector label{font-size:14px;font-weight:600}.selector select{display:block;width:100%;font:inherit;font-weight:400;padding:10px;margin-top:5px;border:1px solid #aebdb1;border-radius:6px;background:#fff;color:#1e302e}.selector select:disabled,.join:disabled{opacity:.55}.join{background:#244c40;color:white;padding:10px;border:0;border-radius:6px}@media(max-width:700px){.selector{grid-template-columns:1fr 1fr}.join{grid-column:1/-1}}.filters-head{display:flex;align-items:center;justify-content:space-between}.filters-head button{border:0;background:transparent;color:#35604f;text-decoration:underline;font-size:14px}.filters-head button:disabled{opacity:.45}.selector label{letter-spacing:.045em}.selector select{margin-top:4px;border-radius:4px}</style><div id="app" v-cloak><header><i class="logo"></i><b>CAR RADAR</b><small>拍卖车源工作台</small></header><main><aside><div class="filters-head"><h2>找车型</h2><button type="button" :disabled="!make" @click="make=''; year=''; model=''; variant=''">清除筛选</button></div>
 <form class="selector" @submit.prevent="choice && add(choice.id)">
-<label>品牌 · Make<select v-model="make" @change="series=''; model=''; year=''"><option value="">选择品牌</option><option>BMW</option><option>Lexus</option></select></label>
-<label>车系 · Series<select v-model="series" :disabled="!make" @change="model=''; year=''"><option value="">选择车系</option><option v-for="v in seriesOptions" :key="v">{{v}}</option></select></label>
-<label>型号 · Model<select v-model="model" :disabled="!series" @change="year=''"><option value="">选择型号</option><option v-for="v in modelOptions" :key="v">{{v}}</option></select></label>
-<label>年款 · Year<select v-model="year" :disabled="!model"><option value="">选择年款</option><option v-for="v in years" :value="v" :key="v">{{v}}</option></select></label>
+<label>MAKE · 品牌<select v-model="make" @change="year=''; model=''; variant=''"><option value="">选择品牌</option><option>BMW</option><option>Lexus</option></select></label>
+<label>YEAR · 年款<select v-model="year" :disabled="!make" @change="model=''; variant=''"><option value="">选择年款</option><option v-for="v in years" :key="v" :value="v">{{v}}</option></select></label>
+<label>MODEL · 型号<select v-model="model" :disabled="!year" @change="variant=''"><option value="">选择型号</option><option v-for="v in models" :key="v">{{v}}</option></select></label>
+<label>VARIANT · 细分型号<select v-model="variant" :disabled="!model"><option value="">选择细分型号</option><option v-for="v in variants" :key="v">{{v}}</option></select></label>
 <button class="join" :disabled="!choice || ids.includes(choice.id)">{{choice && ids.includes(choice.id) ? '已在候选区' : '加入候选'}}</button></form></aside><section class="board"><div class="title"><h1>候选车型</h1><span class="count">{{ids.length}} 款</span></div><p class="sub">展开车型查询 BaT 公开目录。Cars &amp; Bids 使用 2026-12-06 快照；点击来源核对最新状态。</p><div class="cards"><article class="card" v-for="car in selected" :key="car.id"><div class="top"><span class="year">{{car.year}}</span><span class="tag">{{car.code}}</span><button class="remove" :aria-label="'移除 '+car.name" @click="remove(car.id)">×</button></div><h2 class="name">{{car.name}}</h2><button class="expand" :aria-expanded="open.includes(car.id)" @click="toggle(car.id)">{{open.includes(car.id)?'收起车源':'查看车源'}} · {{car.rows.length}}<span>{{open.includes(car.id)?'−':'+'}}</span></button><div v-if="open.includes(car.id)">
 <p class="details" role="status">{{busy[car.id] ? '正在读取 BaT 目录与挂牌…' : notes[car.id] || (online ? '' : '离线浏览 · 运行启动文件可刷新 BaT。')}}</p>
 <button v-if="online" class="refresh" @click="refresh(car.id)" :disabled="busy[car.id]">刷新 BaT 车源</button>
@@ -30,7 +30,6 @@
 </script><script type="application/json" id="model-directory">[
   {
     "make": "BMW",
-    "series": "3 Series",
     "model": "325Ci",
     "code": "E46",
     "years": [
@@ -41,11 +40,12 @@
       2005,
       2006
     ],
-    "directory": "bmw/e46"
+    "directory": "bmw/e46",
+    "family": "325",
+    "variant": "Ci"
   },
   {
     "make": "BMW",
-    "series": "3 Series",
     "model": "330Ci",
     "code": "E46",
     "years": [
@@ -56,11 +56,12 @@
       2005,
       2006
     ],
-    "directory": "bmw/e46"
+    "directory": "bmw/e46",
+    "family": "330",
+    "variant": "Ci"
   },
   {
     "make": "BMW",
-    "series": "5 Series",
     "model": "530i",
     "code": "E39",
     "years": [
@@ -68,11 +69,12 @@
       2002,
       2003
     ],
-    "directory": "bmw/e39"
+    "directory": "bmw/e39",
+    "family": "530",
+    "variant": "i"
   },
   {
     "make": "BMW",
-    "series": "5 Series",
     "model": "540i",
     "code": "E39",
     "years": [
@@ -84,11 +86,12 @@
       2002,
       2003
     ],
-    "directory": "bmw/e39"
+    "directory": "bmw/e39",
+    "family": "540",
+    "variant": "i"
   },
   {
     "make": "Lexus",
-    "series": "IS",
     "model": "IS300",
     "code": "XE10",
     "years": [
@@ -98,11 +101,12 @@
       2004,
       2005
     ],
-    "directory": "lexus/is"
+    "directory": "lexus/is",
+    "family": "IS",
+    "variant": "300"
   },
   {
     "make": "Lexus",
-    "series": "LS",
     "model": "LS430",
     "code": "XF30",
     "years": [
@@ -113,7 +117,39 @@
       2005,
       2006
     ],
-    "directory": "lexus/xf30-ls430"
+    "directory": "lexus/xf30-ls430",
+    "family": "LS",
+    "variant": "430"
+  },
+  {
+    "make": "BMW",
+    "model": "325i",
+    "code": "E46",
+    "years": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005
+    ],
+    "directory": "bmw/e46",
+    "family": "325",
+    "variant": "i"
+  },
+  {
+    "make": "BMW",
+    "model": "330i",
+    "code": "E46",
+    "years": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005
+    ],
+    "directory": "bmw/e46",
+    "family": "330",
+    "variant": "i"
   }
 ]</script>
 <script>
@@ -131,12 +167,14 @@ const key='car-radar-live-v1';
 let initial=['bmw','325'];
 try { const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)) initial=[...new Set(saved.filter(id=>catalog.some(c=>c.id===id)))]; } catch {}
 Vue.createApp({
- data:()=>({make:'',series:'',model:'',year:'',ids:initial,open:[], updates:{}, notes:{}, busy:{}, online:location.protocol.startsWith('http')}),
+ data:()=>({make:'',year:'',model:'',variant:'',ids:initial,open:[], updates:{}, notes:{}, busy:{}, online:location.protocol.startsWith('http')}),
  computed:{
-  seriesOptions(){return [...new Set(directory.filter(s=>s.make===this.make).map(s=>s.series))]},
-  modelOptions(){return directory.filter(s=>s.make===this.make && s.series===this.series).map(s=>s.model)},
-  years(){return directory.find(s=>s.make===this.make && s.series===this.series && s.model===this.model)?.years || []},
-  choice(){return catalog.find(c=>c.name===this.make+' '+this.model && c.year===this.year)},
+  byMake(){return directory.filter(s=>s.make===this.make)},
+  years(){return [...new Set(this.byMake.flatMap(s=>s.years))].sort((a,b)=>b-a)},
+  byYear(){return this.byMake.filter(s=>s.years.includes(this.year))},
+  models(){return [...new Set(this.byYear.map(s=>s.family))]},
+  variants(){return this.byYear.filter(s=>s.family===this.model).map(s=>s.variant).sort()},
+  choice(){const spec=this.byYear.find(s=>s.family===this.model && s.variant===this.variant);return spec && catalog.find(c=>c.name===spec.make+' '+spec.model && c.year===this.year)},
   selected(){return this.ids.map(id=>{
   const car=catalog.find(c=>c.id===id), live=this.updates[id]||[];
   const urls=new Set(live.map(r=>r.url));
