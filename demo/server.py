@@ -19,6 +19,13 @@ MODELS = {
     "325": ("bmw/e46", "2002", "bmw", "325ci"),
     "honda": ("honda/s2000", "2003", "honda", "s2000"),
 }
+# The embedded directory also works when the UI is opened offline.
+html = (ROOT / "index.html").read_text()
+directory = json.loads(html.split('id="model-directory">', 1)[1].split('</script>', 1)[0])
+for spec in directory:
+    for year in spec["years"]:
+        make, model = spec["make"].lower(), spec["model"].lower()
+        MODELS[f"{make}-{model}-{year}"] = (spec["directory"], str(year), make, model)
 cache = {}
 lock = Lock()
 
