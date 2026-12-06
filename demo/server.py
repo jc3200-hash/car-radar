@@ -1,7 +1,12 @@
 """Local Car Radar demo. Run: python3 server.py"""
 import json
 import re
+import sqlite3
+import os
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from markets import collect, market_url, indexed_candidates
 import sys
 import time
 import webbrowser
@@ -10,7 +15,7 @@ from html import unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock, Timer
-from urllib.parse import urlparse
+from urllib.parse import urlparse, unquote
 
 ROOT = Path(__file__).resolve().parent
 BAT = "https://bringatrailer.com"
@@ -26,23 +31,38 @@ for spec in directory:
     for year in spec["years"]:
         make, model = spec["make"].lower(), spec["model"].lower()
         MODELS[f"{make}-{model}-{year}"] = (spec["directory"], str(year), make, model)
-cache = {}
-lock = Lock()
+full_catalog = json.loads((ROOT/"catalog.js").read_text().split("=",1)[1].rstrip(";\n"))
+for make, specs in full_catalog.items():
+    for family, variant, years in specs:
+        for year in years:
+            model = family + variant
+            key = f"epa:{make}:{year}:{family}:{variant}"
+            MODELS[key] = (None,str(year),make,model)
+
+DB = Path(os.environ.get("CAR_RADAR_DB", str(ROOT / "radar.sqlite3")))
+with sqlite3.connect(DB) as db:
+    db.execute("CREATE TABLE IF NOT EXISTS cache (model TEXT, source TEXT, checked REAL, result TEXT, PRIMARY KEY(model,source))")
+source_locks = {name:Lock() for name in ("Bring a Trailer","Cars & Bids","Carvana","Cars.com")}
+source_pause = {}
 
 def fetch(url):
-    result = subprocess.run(["curl", "--fail", "--silent", "--show-error",
-        "--max-time", "12", "--max-filesize", "12000000", "--user-agent",
-        "CarRadarDemo/1.0", url], capture_output=True, timeout=15)
+    result = subprocess.run(["curl","--silent","--show-error","--max-time","10","--max-filesize","12000000",
+        "--user-agent","CarRadar/1.0","--write-out","\n%{http_code}", url],capture_output=True,timeout=13)
     if result.returncode:
-        raise ValueError("来源暂时无法访问")
-    return result.stdout.decode("utf-8", errors="replace")
+        raise ValueError("连接失败或超时")
+    page, _, code = result.stdout.decode("utf-8", errors="replace").rpartition("\n")
+    if code in ("403","429") or "Just a moment...</title>" in page[:1200]:
+        raise ValueError(f"来源限制自动读取（HTTP {code}）")
+    if code != "200":
+        raise ValueError("来源返回 HTTP "+code)
+    return page
 
 def clean(raw):
     return unescape(re.sub("<[^>]+>", "", raw)).strip()
 
 def parse_listing(page, url, identity):
     title = re.search(r"<title>(.*?)</title>", page, re.I | re.S)
-    if not title or not re.search(r"\b" + r"\s+".join(identity) + r"\b", clean(title[1]), re.I):
+    if not title or not re.search(r"\b" + r"\s+".join(map(re.escape,identity)) + r"\b", clean(title[1]), re.I):
         raise ValueError("车型未确认")
     specs = [clean(v) for v in re.findall(r"<li>([^<>]{1,160})</li>", page)]
     miles, color, gearbox = "未注明", "", "未注明"
@@ -71,39 +91,72 @@ def parse_listing(page, url, identity):
     return dict(url=url,source="Bring a Trailer",miles=miles,gearbox=gearbox,price=amount,
                 status=status,date="读取于 " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),exterior_color=color)
 
-def discover(model):
-    with lock:
-        if model in cache and time.monotonic() - cache[model][0] < 300:
-            return cache[model][1]
-        path, *identity = MODELS[model]
-        index = fetch(f"{BAT}/{path}/")
-        if "/listing/" not in index:
-            raise ValueError("车型目录暂不可读")
-        prefix = "-".join(identity)
-        links = list(dict.fromkeys(re.findall(
-            re.escape(BAT + "/listing/" + prefix) + r"(?:-[a-z0-9-]+)?/", index)))[:4]
-        rows, failed = [], 0
-        for url in links:
-            time.sleep(1)
+def bat(model):
+    path,*identity=MODELS[model]
+    if not path:
+        path=re.sub(r"[^a-z0-9-]","-",identity[1].lower())
+    index=fetch(f"{BAT}/{path}/")
+    if "/listing/" not in index:
+        raise ValueError("目录未提供可解析的挂牌")
+    prefix="-".join("-".join(identity).lower().split())
+    links=list(dict.fromkeys(re.findall(re.escape(BAT+"/listing/"+prefix)+r"(?:-[a-z0-9-]+)?/",index)))[:4]
+    rows=[]; failures=0
+    for url in links:
+        time.sleep(1)
+        try:
+            rows.append(parse_listing(fetch(url),url,identity))
+        except (ValueError,OSError,subprocess.SubprocessError):
+            failures+=1
+    return rows, f"本页匹配 {len(links)} 条，已核实 {len(rows)} 条，失败 {failures} 条。"
+
+def source_report(model,source):
+    _,*identity=MODELS[model]
+    link=(BAT+"/"+(MODELS[model][0] or re.sub(r"[^a-z0-9-]","-",identity[1].lower()))+"/"
+          if source=="Bring a Trailer" else market_url(source,identity))
+    with source_locks[source],sqlite3.connect(DB,timeout=10) as db:
+        now=time.time()
+        saved=db.execute("SELECT checked,result FROM cache WHERE model=? AND source=?",(model,source)).fetchone()
+        previous=json.loads(saved[1]) if saved else {}
+        if saved and now-saved[0] < (300 if previous.get("ok") else 120):
+            return previous
+        stamp=datetime.now(timezone.utc).isoformat(timespec="minutes")
+        try:
+            if now < source_pause.get(source,0):
+                raise ValueError("来源限制自动读取，稍后重试")
+            rows,note=bat(model) if source=="Bring a Trailer" else collect(source,identity,fetch,stamp)
+            report=dict(ok=True,rows=rows,note=note)
+        except (ValueError,OSError,subprocess.SubprocessError) as error:
+            if "HTTP 403" in str(error) or "HTTP 429" in str(error):
+                source_pause[source]=now+120
+            rows=[dict(r,date=r["date"] if r["date"].startswith("缓存") else "缓存 · "+r["date"]) for r in previous.get("rows",[])]
+            report=dict(ok=False,rows=rows,note=str(error))
+        if not report["ok"] and os.environ.get("BRAVE_SEARCH_API_KEY"):
             try:
-                rows.append(parse_listing(fetch(url), url, identity))
-            except (ValueError, subprocess.SubprocessError):
-                failed += 1
-        result = dict(rows=rows, note=f"BaT 目录本页匹配 {len(links)} 条（最多读取 4 条），核实 {len(rows)} 条。"
-                      + (f"另有 {failed} 条未能核实。" if failed else ""))
-        cache[model] = time.monotonic(), result
-        return result
+                report["candidates"]=indexed_candidates(source,identity,os.environ["BRAVE_SEARCH_API_KEY"])
+            except (OSError,ValueError):
+                report["note"]+="；索引查询暂不可用"
+        report.update(source=source,url=link,checked=stamp)
+        db.execute("INSERT OR REPLACE INTO cache VALUES(?,?,?,?)",(model,source,now,json.dumps(report)))
+        return report
+
+def discover(model):
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        reports=list(pool.map(partial(source_report,model),source_locks))
+    return dict(rows=[r for item in reports for r in item["rows"]],sources=reports,note="")
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
+        model = unquote(path[len("/api/discover/"):])
         if path == "/":
             body, kind, status = (ROOT/"index.html").read_bytes(), "text/html", 200
-        elif path.startswith("/api/discover/") and path.split("/")[-1] in MODELS:
+        elif path == "/catalog.js":
+            body, kind, status = (ROOT/"catalog.js").read_bytes(), "application/javascript", 200
+        elif path.startswith("/api/discover/") and model in MODELS:
             try:
-                data, status = discover(path.split("/")[-1]), 200
-            except (OSError, ValueError, subprocess.SubprocessError):
-                data, status = {"note":"BaT 本次读取失败。保留上次记录。"}, 503
+                data, status = discover(model), 200
+            except (OSError, ValueError, sqlite3.Error, subprocess.SubprocessError):
+                data, status = {"note":"本次查询失败。保留上次记录。"}, 503
             body, kind = json.dumps(data, ensure_ascii=False).encode(), "application/json"
         else:
             self.send_error(404)
