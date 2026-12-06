@@ -32,6 +32,8 @@ for spec in directory:
         make, model = spec["make"].lower(), spec["model"].lower()
         MODELS[f"{make}-{model}-{year}"] = (spec["directory"], str(year), make, model)
 full_catalog = json.loads((ROOT/"catalog.js").read_text().split("=",1)[1].rstrip(";\n"))
+us_models={(str(year),make.lower(),(family+variant).lower()) for make,specs in full_catalog.items() for family,variant,years in specs for year in years}
+MODELS={k:v for k,v in MODELS.items() if tuple(v[1:]) in us_models}
 for make, specs in full_catalog.items():
     for family, variant, years in specs:
         for year in years:
@@ -41,7 +43,7 @@ for make, specs in full_catalog.items():
 
 DB = Path(os.environ.get("CAR_RADAR_DB", str(ROOT / "radar.sqlite3")))
 with sqlite3.connect(DB) as db:
-    db.execute("CREATE TABLE IF NOT EXISTS cache (model TEXT, source TEXT, checked REAL, result TEXT, PRIMARY KEY(model,source))")
+    db.execute("CREATE TABLE IF NOT EXISTS cache_en (model TEXT, source TEXT, checked REAL, result TEXT, PRIMARY KEY(model,source))")
 source_locks = {name:Lock() for name in ("Bring a Trailer","Cars & Bids","Carvana","Cars.com")}
 source_pause = {}
 
@@ -49,12 +51,12 @@ def fetch(url):
     result = subprocess.run(["curl","--silent","--show-error","--max-time","10","--max-filesize","12000000",
         "--user-agent","CarRadar/1.0","--write-out","\n%{http_code}", url],capture_output=True,timeout=13)
     if result.returncode:
-        raise ValueError("连接失败或超时")
+        raise ValueError("Connection failed or timed out.")
     page, _, code = result.stdout.decode("utf-8", errors="replace").rpartition("\n")
     if code in ("403","429") or "Just a moment...</title>" in page[:1200]:
-        raise ValueError(f"来源限制自动读取（HTTP {code}）")
+        raise ValueError(f"Automated access restricted (HTTP {code})")
     if code != "200":
-        raise ValueError("来源返回 HTTP "+code)
+        raise ValueError("Source returned HTTP "+code)
     return page
 
 def clean(raw):
@@ -63,33 +65,33 @@ def clean(raw):
 def parse_listing(page, url, identity):
     title = re.search(r"<title>(.*?)</title>", page, re.I | re.S)
     if not title or not re.search(r"\b" + r"\s+".join(map(re.escape,identity)) + r"\b", clean(title[1]), re.I):
-        raise ValueError("车型未确认")
+        raise ValueError("Model could not be verified.")
     specs = [clean(v) for v in re.findall(r"<li>([^<>]{1,160})</li>", page)]
-    miles, color, gearbox = "未注明", "", "未注明"
+    miles, color, gearbox = "Not specified", "", "Not specified"
     for value in specs:
         mileage = re.fullmatch(r"([\d,.]+)(k?) Miles(?: Shown)?", value, re.I)
         if mileage:
             number = float(mileage[1].replace(",", "")) * (1000 if mileage[2] else 1)
-            miles = ("约 " if mileage[2] else "") + format(int(number), ",")
+            miles = ("~ " if mileage[2] else "") + format(int(number), ",")
         if value.endswith(" Paint"):
             color = value[:-6]
         for word, code in [("Manual Transmission","MT"),("Automatic Transmission","AT"),("CVT","CVT")]:
             if word.lower() in value.lower():
                 gearbox = code
-    status, amount = "状态待核实", None
-    for pattern, label in [(r"sold for (?:USD )?\$([\d,]+)", "已成交"),
-                           (r"bid to (?:USD )?\$([\d,]+)", "未成交 · 最高出价")]:
+    status, amount = "Status unverified", None
+    for pattern, label in [(r"sold for (?:USD )?\$([\d,]+)", "Sold"),
+                           (r"bid to (?:USD )?\$([\d,]+)", "Unsold · High bid")]:
         match = re.search(pattern, clean(title[1]), re.I)
         if match:
             status, amount = label, int(match[1].replace(",", ""))
             break
     if amount is None and "ending " in title[1].lower():
-        status = "拍卖中 · 采集时出价"
+        status = "Auction · Last observed bid"
         match = re.search(r'data-testid="current-bid-amount"[^>]*>\s*USD \$([\d,]+)', page)
         if match:
             amount = int(match[1].replace(",", ""))
     return dict(url=url,source="Bring a Trailer",miles=miles,gearbox=gearbox,price=amount,
-                status=status,date="读取于 " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),exterior_color=color)
+                status=status,date="Checked " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),exterior_color=color)
 
 def bat(model):
     path,*identity=MODELS[model]
@@ -97,7 +99,7 @@ def bat(model):
         path=re.sub(r"[^a-z0-9-]","-",identity[1].lower())
     index=fetch(f"{BAT}/{path}/")
     if "/listing/" not in index:
-        raise ValueError("目录未提供可解析的挂牌")
+        raise ValueError("No readable listings in the directory.")
     prefix="-".join("-".join(identity).lower().split())
     links=list(dict.fromkeys(re.findall(re.escape(BAT+"/listing/"+prefix)+r"(?:-[a-z0-9-]+)?/",index)))[:4]
     rows=[]; failures=0
@@ -107,7 +109,7 @@ def bat(model):
             rows.append(parse_listing(fetch(url),url,identity))
         except (ValueError,OSError,subprocess.SubprocessError):
             failures+=1
-    return rows, f"本页匹配 {len(links)} 条，已核实 {len(rows)} 条，失败 {failures} 条。"
+    return rows, f"{len(links)} directory matches, {len(rows)} verified, {failures} unavailable."
 
 def source_report(model,source):
     _,*identity=MODELS[model]
@@ -115,28 +117,28 @@ def source_report(model,source):
           if source=="Bring a Trailer" else market_url(source,identity))
     with source_locks[source],sqlite3.connect(DB,timeout=10) as db:
         now=time.time()
-        saved=db.execute("SELECT checked,result FROM cache WHERE model=? AND source=?",(model,source)).fetchone()
+        saved=db.execute("SELECT checked,result FROM cache_en WHERE model=? AND source=?",(model,source)).fetchone()
         previous=json.loads(saved[1]) if saved else {}
         if saved and now-saved[0] < (300 if previous.get("ok") else 120):
             return previous
         stamp=datetime.now(timezone.utc).isoformat(timespec="minutes")
         try:
             if now < source_pause.get(source,0):
-                raise ValueError("来源限制自动读取，稍后重试")
+                raise ValueError("Source restricted automated access. Try again later.")
             rows,note=bat(model) if source=="Bring a Trailer" else collect(source,identity,fetch,stamp)
             report=dict(ok=True,rows=rows,note=note)
         except (ValueError,OSError,subprocess.SubprocessError) as error:
             if "HTTP 403" in str(error) or "HTTP 429" in str(error):
                 source_pause[source]=now+120
-            rows=[dict(r,date=r["date"] if r["date"].startswith("缓存") else "缓存 · "+r["date"]) for r in previous.get("rows",[])]
+            rows=[dict(r,date=r["date"] if r["date"].startswith("Cached") else "Cached · "+r["date"]) for r in previous.get("rows",[])]
             report=dict(ok=False,rows=rows,note=str(error))
         if not report["ok"] and os.environ.get("BRAVE_SEARCH_API_KEY"):
             try:
                 report["candidates"]=indexed_candidates(source,identity,os.environ["BRAVE_SEARCH_API_KEY"])
             except (OSError,ValueError):
-                report["note"]+="；索引查询暂不可用"
+                report["note"]+=". Search index unavailable."
         report.update(source=source,url=link,checked=stamp)
-        db.execute("INSERT OR REPLACE INTO cache VALUES(?,?,?,?)",(model,source,now,json.dumps(report)))
+        db.execute("INSERT OR REPLACE INTO cache_en VALUES(?,?,?,?)",(model,source,now,json.dumps(report)))
         return report
 
 def discover(model):
@@ -156,7 +158,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 data, status = discover(model), 200
             except (OSError, ValueError, sqlite3.Error, subprocess.SubprocessError):
-                data, status = {"note":"本次查询失败。保留上次记录。"}, 503
+                data, status = {"note":"Search failed. Showing saved records."}, 503
             body, kind = json.dumps(data, ensure_ascii=False).encode(), "application/json"
         else:
             self.send_error(404)

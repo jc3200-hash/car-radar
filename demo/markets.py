@@ -61,20 +61,20 @@ def read_detail(html,url,source,identity,stamp):
         if not isinstance(miles,dict): miles={}
         distance=miles.get('value') if str(miles.get('unitCode','')).upper() in ('SMI','SM') or 'mile' in str(miles.get('unitText','')).lower() else None
         trans=str(car.get('vehicleTransmission','')).lower()
-        gearbox=next((label for word,label in [('cvt','CVT'),('manual','MT'),('automatic','AT')] if word in trans),'未注明')
+        gearbox=next((label for word,label in [('cvt','CVT'),('manual','MT'),('automatic','AT')] if word in trans),'Not specified')
         offers=car.get('offers') or {}
         if not isinstance(offers,dict):offers={}
         price=None
         if source!='Cars & Bids' and offers.get('priceCurrency')=='USD':
             try:price=float(offers['price'])
             except (ValueError,TypeError,KeyError):pass
-        return dict(url=url,source=source,miles=str(distance) if distance is not None else '未注明',
+        return dict(url=url,source=source,miles=str(distance) if distance is not None else 'Not specified',
                     exterior_color=car.get('color') if isinstance(car.get('color'),str) else '',gearbox=gearbox,
-                    price=price,status='挂牌要价' if price else '状态待核实',date=stamp)
+                    price=price,status='Asking price' if price else 'Status unverified',date=stamp)
     if not identity_match(' '.join(page.headings),*identity):
         return None
     # Verified title only. Never use the price of a recommended car or an installment.
-    return dict(url=url,source=source,miles='未注明',gearbox='未注明',exterior_color='',price=None,status='状态待核实',date=stamp)
+    return dict(url=url,source=source,miles='Not specified',gearbox='Not specified',exterior_color='',price=None,status='Status unverified',date=stamp)
 
 def market_url(source, identity):
     year,make,model=identity
@@ -96,14 +96,14 @@ def collect(source,identity,fetch,stamp):
         url=urlunsplit((u.scheme,u.netloc,u.path,'',''))
         if url not in links:links.append(url)
     if not links:
-        raise ValueError('公开页面未提供可解析的挂牌链接')
+        raise ValueError('No readable listing links on the public page.')
     rows=[];failed=0
     for link in links[:4]:
         try:
             row=read_detail(fetch(link),link,source,identity,stamp)
             if row:rows.append(row)
         except (ValueError,OSError):failed+=1
-    return rows, f'已检查 {min(4,len(links))} 个详情，匹配 {len(rows)} 条，读取失败 {failed} 条。'
+    return rows, f'Checked {min(4,len(links))} listings; {len(rows)} matched, {failed} unavailable.'
 
 def indexed_candidates(source, identity, token):
     """Return discovery links only; snippets are never treated as vehicle facts."""
