@@ -1,29 +1,5 @@
-# Car Radar · Demo 现状
+# Car Radar status
 
-截至 2026-12-06，独立 Vue 3 原型已能演示跨平台车源如何按车型归组展示。本次提交记录产品现状，原型 HTML 单独交付。
+Current runnable code is in demo/. Read demo/README.md for setup and verified limits, then demo/AGENTS.md for short development context.
 
-## 用户能做什么
-
-- 在左侧按品牌、型号、年款或底盘代号搜索已采集的车型，将候选卡并排放到右侧。继续搜索时，已选车型仍保留。
-- 收起的卡只展示年款、品牌、型号和底盘，例如 **2002 BMW 330Ci · E46**。展开后，每一行对应一辆实际挂牌车。
-- 在车源行查看里程（mi）、来源、价格及其含义、变速箱和挂牌原文中的具体外观色，点击来源返回原帖。若原帖只给出宽泛颜色，不推断细分漆色。
-- 单独展开卡内的“维修维护”入口。当前为空状态，具体内容待定。
-
-## 数据范围
-
-本地快照包含 2002 BMW 330Ci（E46）4 条、2003 Honda S2000（AP1）2 条。唯一来源为 Cars & Bids 和 Bring a Trailer。拍卖中、已成交和拍后成交分别展示；出价与状态均对应采集时刻。搜索只查询这份快照。
-
-| 可核对的原帖 | 快照里的信息 |
-| --- | --- |
-| [Bring a Trailer · BMW 330Ci](https://bringatrailer.com/listing/2002-bmw-330ci-coupe-20/) | 约 140,000 mi，MT，Jet Black，采集时出价 $2,600 |
-| [Cars & Bids · BMW 330Ci](https://carsandbids.com/auctions/35PBN7GZ/2002-bmw-330ci-coupe) | 78,200 mi，AT，Grey Green Metallic，成交价 $7,100 |
-
-## 与仓库后端的关系
-
-原后端已有价格统计、车况描述抽取，以及按车型年份检索通病资料的知识库。原型使用独立快照，尚未接入这些接口。后端原有采集适配器仍返回模拟数据。
-
-## 下一步的验收标准
-
-用户只输入车型。系统自行在两站发现新链接、识别更新，核对年款和型号，将符合条件的挂牌转为统一车源行。字段不明确时保留未知，型号冲突时标记待确认。实时发现与刷新、自动字段抽取和自动车型归组均待实现。
-
-用人工核对的一批挂牌衡量漏收、错归和字段错误。后续车型机械对比可复用已有的混合检索和 RAG，按适用年款引用资料；现车库存或配件供应情况需要带日期的来源。
+Local Browser Use 1.0.9 is integrated with explicit per-source jobs and evidence fields. Runtime dependencies installed locally; live model execution awaits a configured model. No model benchmark has been completed.

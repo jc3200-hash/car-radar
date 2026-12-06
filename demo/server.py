@@ -1,5 +1,6 @@
 """Local Car Radar demo. Run: python3 server.py"""
 import json
+import browser_agent
 import re
 import sqlite3
 import os
@@ -147,10 +148,48 @@ def discover(model):
     return dict(rows=[r for item in reports for r in item["rows"]],sources=reports,note="")
 
 class Handler(BaseHTTPRequestHandler):
+    def send_json(self, data, status=200):
+        body=json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header("Content-Type","application/json")
+        self.send_header("Content-Length",str(len(body)))
+        self.send_header("Cache-Control","no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        # JSON-only same-origin local endpoint. Cross-origin HTML forms cannot start jobs.
+        if self.path != "/api/agent/jobs":
+            return self.send_json({"note":"Not found."},404)
+        if not self.headers.get("Content-Type","").startswith("application/json"):
+            return self.send_json({"note":"JSON required."},415)
+        origin=self.headers.get("Origin")
+        if origin and origin != "http://"+self.headers.get("Host",""):
+            return self.send_json({"note":"Origin rejected."},403)
+        try:
+            length=int(self.headers.get("Content-Length","0"))
+            if not 0<length<=4096:raise ValueError("Invalid request.")
+            payload=json.loads(self.rfile.read(length))
+            model,source=payload.get("model"),payload.get("source")
+            if model not in MODELS or source not in source_locks:raise ValueError("Unknown vehicle or source.")
+            _,*identity=MODELS[model]
+            if source=="Bring a Trailer":
+                url=BAT+"/"+(MODELS[model][0] or identity[1].lower())+"/"
+            else:
+                url=market_url(source,identity)
+            return self.send_json(browser_agent.start(model,source,identity,url,DB),202)
+        except (ValueError,TypeError,AttributeError) as error:
+            return self.send_json({"note":str(error)},400)
+
     def do_GET(self):
         path = urlparse(self.path).path
         model = unquote(path[len("/api/discover/"):])
-        if path == "/":
+        if path == "/api/agent/status":
+            return self.send_json(browser_agent.public_status())
+        elif path.startswith("/api/agent/jobs/"):
+            job=browser_agent.get(path.rsplit("/",1)[-1])
+            return self.send_json(job or {"note":"Job not found."},200 if job else 404)
+        elif path == "/":
             body, kind, status = (ROOT/"index.html").read_bytes(), "text/html", 200
         elif path == "/catalog.js":
             body, kind, status = (ROOT/"catalog.js").read_bytes(), "application/javascript", 200
