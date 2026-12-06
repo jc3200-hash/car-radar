@@ -32,7 +32,7 @@ async def run(request):
     elif os.environ.get("CAR_RADAR_AGENT_API_KEY"):
         kwargs["api_key"] = os.environ["CAR_RADAR_AGENT_API_KEY"]
     llm = ChatOpenAI(config["model"], **kwargs)
-    browser = Browser("chromium", headless=False, captcha_solver=False,
+    browser = Browser("chromium", headless=False,
                       allowed_domains=[request["domain"], "www."+request["domain"]],
                       executable_path=config["chrome"])
     task = f"""Find up to 4 US-market listings for this exact vehicle:
